@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Тест по английским словам</title>
+<meta name="claude:search" content="Тест по английским словам с переводом на русский. Показывается слово и четыре варианта перевода: неверный ответ горит красным, верный зелёным. Простой квиз для телефона и ноутбука.">
+<style>
+:root{color-scheme:light;--bg:#f5f6f8;--card:#fff;--text:#1d2129;--muted:#626a78;--line:#d5d9e0;--blue:#2457d6;--green:#1a7f42;--red:#c22f2f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#14161a;--card:#1e2128;--text:#eceef2;--muted:#a1a8b5;--line:#3a3f4a}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#14161a;--card:#1e2128;--text:#eceef2;--muted:#a1a8b5;--line:#3a3f4a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding:24px 16px}
+.count{color:var(--muted);text-align:center;margin:0}
+h1{font-size:clamp(2rem,9vw,2.8rem);text-align:center;margin:32px 0;overflow-wrap:anywhere}
+button{display:block;width:100%;min-height:56px;margin:10px 0;padding:12px 16px;font:inherit;font-size:1.1rem;color:var(--text);background:var(--card);border:2px solid var(--line);border-radius:10px;cursor:pointer}
+button.wrong{background:var(--red);border-color:var(--red);color:#fff}
+button.right{background:var(--green);border-color:var(--green);color:#fff}
+button.next{background:var(--blue);border-color:var(--blue);color:#fff;margin-top:24px}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<div style="display:flex;gap:8px"><button id="modeTest">Тест</button><button id="modeGap">Вставить слово</button></div>
+<p class="count" id="count"></p>
+<h1 id="word" lang="en"></h1>
+<div id="options"></div>
+<button class="next" id="next" hidden></button>
+<p id="example" lang="en" style="text-align:center;line-height:1.5;font-size:1.1rem" hidden></p>
+<p id="exampleRu" style="text-align:center;line-height:1.5;color:var(--muted)" hidden></p>
+<button id="mix">🔀 Перемешать слова</button>
+</main>
+<script>
+const data = `assume=предполагать, допускать
+commercial=коммерческий, рекламный
+consumer=потребитель
+focus on=сосредоточиться на
+purchase=покупка, покупать
+bargain=выгодная сделка, торговаться
+complex=сложный, комплексный
+factor=фактор
+influence=влияние, влиять|a
+react to=реагировать на
+aware=осведомлённый, осознающий
+debt=долг
+fascinating=увлекательный, захватывающий
+productive=продуктивный
+substitute=замена, заменитель
+concerned=обеспокоенный
+estimate=оценивать, приблизительно подсчитывать
+limit=ограничивать
+shortage=нехватка, дефицит
+treat=обращаться, лечить, угощать
+adapt=адаптироваться, приспосабливаться
+affect=воздействовать, влиять на|a
+traits=черты, признаки
+cautious=осторожный
+circumstances=обстоятельства
+was exposed to=подвергался воздействию
+determine=определять
+investigating=расследующий, изучающий
+height=рост, высота|g
+loving=любящий
+identical=идентичный, одинаковый
+cells=клетки
+heredity=наследственность
+precise=чёткий, предельно точный|p
+exact=точный, в точности такой|p
+uncertain=неуверенный, неопределённый
+fortunate=удачливый, везучий
+establish=основывать, устанавливать
+illustrate=иллюстрировать
+poverty=бедность
+settle=поселиться, урегулировать
+agriculture=сельское хозяйство
+growth=рост, развитие|g
+invest=инвестировать, вкладывать
+potential=потенциал
+refer to=ссылаться на, относиться к
+spread=распространять(ся)
+supply=снабжать, запас
+reasons=причины
+interact with=взаимодействовать с
+strengthen=укреплять, усиливать
+promoted=повышенный в должности
+thoughtful=внимательный, задумчивый
+alternative=альтернатива
+decisive=решительный, решающий
+fairness=справедливость
+numerous=многочисленный
+appearance=внешность, появление
+effort=усилие
+dominate=доминировать, преобладать
+entire=весь, целый
+bored=скучающий
+serve=служить, обслуживать
+thirsty=испытывающий жажду
+pleasure=удовольствие
+burn=гореть, жечь
+purpose=цель, назначение
+burst=лопаться, взрываться`;
+const examples = `I assume you are right.
+The film was a commercial success.
+Every consumer wants good quality.
+I need to focus on my studies.
+You can purchase tickets online.
+This jacket was a real bargain.
+It is a complex problem.
+Price is an important factor.
+Friends influence our choices.
+How did she react to the news?
+I am aware of the risks.
+He paid off his debt.
+Space is a fascinating topic.
+We had a productive meeting.
+Honey is a substitute for sugar.
+Parents are concerned about safety.
+Can you estimate the cost?
+We should limit screen time.
+There is a water shortage.
+Treat others with respect.
+It takes time to adapt to a new city.
+Sleep can affect your memory.
+Kindness is one of her best traits.
+Be cautious on icy roads.
+Under the circumstances, we stayed home.
+He was exposed to English as a child.
+Tests determine your level.
+Police are investigating the case.
+What is your height?
+She grew up in a loving family.
+The twins look identical.
+The human body has trillions of cells.
+Heredity affects eye color.
+We need precise measurements.
+What is the exact time?
+I am uncertain about my plans.
+We were fortunate to find seats.
+They want to establish a company.
+These charts illustrate the results.
+Many families live in poverty.
+They decided to settle in Almaty.
+Agriculture is important for the economy.
+The city saw rapid population growth.
+People invest money in startups.
+You have great potential.
+Please refer to page ten.
+News can spread quickly.
+Farms supply fresh food.
+She explained her reasons.
+Students interact with teachers.
+Exercise can strengthen your heart.
+He was promoted to manager.
+It was a thoughtful gift.
+We need an alternative plan.
+She took decisive action.
+Everyone expects fairness.
+The city has numerous parks.
+Do not judge people by appearance.
+Learning a language takes effort.
+One team began to dominate the game.
+I spent the entire day at home.
+The children were bored.
+This cafe will serve breakfast.
+I am thirsty after the run.
+Reading gives me pleasure.
+Dry wood can burn easily.
+What is the purpose of your visit?
+The balloon may burst.`.split('\n');
+const examplesRu = `Я полагаю, вы правы.
+Фильм имел коммерческий успех.
+Каждый потребитель хочет хорошее качество.
+Мне нужно сосредоточиться на учёбе.
+Вы можете купить билеты онлайн.
+Эта куртка была очень выгодной покупкой.
+Это сложная проблема.
+Цена – важный фактор.
+Друзья влияют на наш выбор.
+Как она отреагировала на новость?
+Я осознаю риски.
+Он выплатил свой долг.
+Космос – увлекательная тема.
+У нас была продуктивная встреча.
+Мёд – заменитель сахара.
+Родители обеспокоены вопросами безопасности.
+Можете оценить стоимость?
+Нам следует ограничить время перед экраном.
+Наблюдается нехватка воды.
+Относитесь к другим с уважением.
+Нужно время, чтобы адаптироваться к новому городу.
+Сон может влиять на вашу память.
+Доброта – одна из её лучших черт.
+Будьте осторожны на обледенелых дорогах.
+При таких обстоятельствах мы остались дома.
+Он сталкивался с английским языком с детства.
+Тесты определяют ваш уровень.
+Полиция расследует это дело.
+Какой у вас рост?
+Она выросла в любящей семье.
+Близнецы выглядят одинаково.
+В теле человека триллионы клеток.
+Наследственность влияет на цвет глаз.
+Нам нужны точные измерения.
+Который сейчас час, если точно?
+Я не уверен в своих планах.
+Нам повезло найти свободные места.
+Они хотят основать компанию.
+Эти графики иллюстрируют результаты.
+Многие семьи живут в бедности.
+Они решили поселиться в Алматы.
+Сельское хозяйство важно для экономики.
+В городе наблюдался быстрый рост населения.
+Люди инвестируют деньги в стартапы.
+У вас большой потенциал.
+Пожалуйста, обратитесь к странице десять.
+Новости могут быстро распространяться.
+Фермы поставляют свежие продукты.
+Она объяснила свои причины.
+Студенты взаимодействуют с преподавателями.
+Физические упражнения могут укрепить сердце.
+Его повысили до менеджера.
+Это был продуманный подарок, сделанный с заботой.
+Нам нужен альтернативный план.
+Она предприняла решительные действия.
+Все ожидают справедливости.
+В городе многочисленные парки.
+Не судите людей по внешности.
+Изучение языка требует усилий.
+Одна команда начала доминировать в игре.
+Я провёл весь день дома.
+Детям было скучно.
+Это кафе будет подавать завтрак.
+После пробежки мне хочется пить.
+Чтение доставляет мне удовольствие.
+Сухие дрова легко горят.
+Какова цель вашего визита?
+Воздушный шар может лопнуть.`.split('\n');
+const words = data.split('\n').map(l => { const [en, rest] = l.split('='); const [ru, g] = rest.split('|'); return { en, ru, g: g || en }; });
+const $ = id => document.getElementById(id);
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+let queue, i, mistakes, gap = false;
+
+function start() { queue = shuffle([...words]); i = 0; mistakes = 0; show(); }
+
+function show() {
+  const q = queue[i];
+  $('count').textContent = `Слово ${i + 1} из ${queue.length}`;
+  const k = words.indexOf(q);
+  $('word').textContent = gap ? examples[k].replace(new RegExp('\\b' + q.en + '\\b', 'i'), '_____') : q.en;
+  $('word').style.fontSize = gap ? '1.5rem' : '';
+  $('next').hidden = true;
+  $('example').hidden = true;
+  $('exampleRu').hidden = !gap;
+  $('exampleRu').textContent = examplesRu[k];
+  $('options').replaceChildren();
+  const others = shuffle(words.filter(w => w.g !== q.g)).slice(0, 3);
+  let missed = false;
+  shuffle([q, ...others]).forEach(o => {
+    const b = document.createElement('button');
+    b.textContent = gap ? o.en : o.ru;
+    b.onclick = () => {
+      if (!$('next').hidden) return;
+      if (o === q) {
+        b.className = 'right';
+        $('example').textContent = examples[words.indexOf(q)];
+        $('example').hidden = gap;
+        if (gap) $('word').textContent = examples[k];
+        $('exampleRu').textContent = examplesRu[words.indexOf(q)];
+        $('exampleRu').hidden = false;
+        $('next').textContent = i + 1 < queue.length ? 'Далее' : 'Показать результат';
+        $('next').hidden = false;
+      } else {
+        b.className = 'wrong';
+        if (!missed) { missed = true; mistakes++; }
+      }
+    };
+    $('options').append(b);
+  });
+}
+
+$('next').onclick = () => {
+  if (i >= queue.length) return start();
+  i++;
+  if (i < queue.length) return show();
+  $('example').hidden = true;
+  $('exampleRu').hidden = true;
+  $('count').textContent = 'Тест окончен';
+  $('word').style.fontSize = '';
+  $('word').textContent = `${queue.length - mistakes} из ${queue.length}`;
+  $('options').textContent = 'Столько слов вы угадали с первой попытки.';
+  $('next').textContent = 'Пройти ещё раз';
+};
+$('mix').onclick = start;
+function setMode(g) {
+  gap = g;
+  $('modeTest').className = g ? '' : 'next';
+  $('modeGap').className = g ? 'next' : '';
+  $('modeTest').style.marginTop = $('modeGap').style.marginTop = '0';
+  start();
+}
+$('modeTest').onclick = () => setMode(false);
+$('modeGap').onclick = () => setMode(true);
+setMode(false);
+</script>
+</body>
+</html>
