@@ -19,11 +19,19 @@ button.wrong{background:var(--red);border-color:var(--red);color:#fff}
 button.right{background:var(--green);border-color:var(--green);color:#fff}
 button.next{background:var(--blue);border-color:var(--blue);color:#fff;margin-top:24px}
 button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+#burger{width:56px;margin:0 0 12px;font-size:1.6rem;padding:0}
+#menu{margin-bottom:16px;max-width:260px}
+#menu button{text-align:left}
+#dict button{min-height:48px;margin:8px 0}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(24px + env(safe-area-inset-bottom,0px));max-width:480px;margin:0 auto;padding:16px;text-align:center;font-size:1.2rem;line-height:1.4;border-radius:12px;background:rgba(20,22,28,.82);color:#fff;pointer-events:none}
 </style>
 </head>
 <body>
 <main>
-<div style="display:flex;gap:8px"><button id="modeTest">Тест</button><button id="modeGap">Вставить слово</button></div>
+<button id="burger" aria-label="Меню" aria-expanded="false">☰</button>
+<nav id="menu" hidden><button id="modeTest">Тест</button><button id="modeGap">Вставить слово</button><button id="modeDict">Словарь</button></nav>
+<div id="quiz">
 <p class="count" id="count"></p>
 <h1 id="word" lang="en"></h1>
 <div id="options"></div>
@@ -31,6 +39,9 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 <p id="example" lang="en" style="text-align:center;line-height:1.5;font-size:1.1rem" hidden></p>
 <p id="exampleRu" style="text-align:center;line-height:1.5;color:var(--muted)" hidden></p>
 <button id="mix">🔀 Перемешать слова</button>
+</div>
+<div id="dict" hidden></div>
+<div id="toast" role="status" hidden></div>
 </main>
 <script>
 const data = `assume=предполагать, допускать
@@ -293,16 +304,38 @@ $('next').onclick = () => {
   $('next').textContent = 'Пройти ещё раз';
 };
 $('mix').onclick = start;
-function setMode(g) {
-  gap = g;
-  $('modeTest').className = g ? '' : 'next';
-  $('modeGap').className = g ? 'next' : '';
-  $('modeTest').style.marginTop = $('modeGap').style.marginTop = '0';
-  start();
+let timer;
+function toast(text) {
+  clearTimeout(timer);
+  $('toast').textContent = text;
+  $('toast').hidden = false;
+  timer = setTimeout(() => { $('toast').hidden = true; }, 10000);
 }
-$('modeTest').onclick = () => setMode(false);
-$('modeGap').onclick = () => setMode(true);
-setMode(false);
+[...words].sort((a, b) => a.en.localeCompare(b.en, 'en')).forEach(w => {
+  const b = document.createElement('button');
+  b.textContent = w.en;
+  b.lang = 'en';
+  b.onclick = () => toast(`${w.en} – ${w.ru}`);
+  $('dict').append(b);
+});
+function openMenu(open) {
+  $('menu').hidden = !open;
+  $('burger').setAttribute('aria-expanded', open);
+}
+function setMode(mode) {
+  const isDict = mode === 'Dict';
+  gap = mode === 'Gap';
+  clearTimeout(timer);
+  $('toast').hidden = true;
+  $('quiz').hidden = isDict;
+  $('dict').hidden = !isDict;
+  ['Test', 'Gap', 'Dict'].forEach(m => { $('mode' + m).className = m === mode ? 'next' : ''; $('mode' + m).style.marginTop = '8px'; });
+  openMenu(false);
+  if (!isDict) start();
+}
+$('burger').onclick = () => openMenu($('menu').hidden);
+['Test', 'Gap', 'Dict'].forEach(m => { $('mode' + m).onclick = () => setMode(m); });
+setMode('Test');
 </script>
 </body>
 </html>
